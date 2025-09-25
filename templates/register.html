@@ -1,0 +1,895 @@
+{% extends "layout.html" %}
+
+{% block title %}Register - Secure Algo{% endblock %}
+
+{% block head %}
+<style>
+    /* Modern Dark Theme Overrides */
+    :root {
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-dark: linear-gradient(180deg, #0f0f0f 0%, #1a1a2e 100%);
+    }
+    
+    body {
+        background: #0a0a0a;
+        overflow-x: hidden;
+    }
+    
+    /* Animated Background */
+    .animated-bg {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        background: linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%);
+    }
+    
+    .animated-bg::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+        animation: pulse 15s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: translate(-25%, -25%) scale(1); opacity: 0.5; }
+        50% { transform: translate(-25%, -25%) scale(1.1); opacity: 0.8; }
+    }
+    
+    /* Glassmorphism Cards */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .glass-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+    }
+    
+    /* Gradient Text */
+    .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    /* Form Styles */
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .form-label {
+        display: block;
+        color: white;
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        font-size: 16px;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    /* Password Requirements */
+    .requirement-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        padding: 4px 0;
+        color: rgba(255, 255, 255, 0.6);
+        transition: all 0.3s ease;
+    }
+
+    .requirement-met {
+        color: #10b981;
+    }
+
+    .requirement-met svg {
+        opacity: 1;
+    }
+
+    .requirement-not-met svg {
+        opacity: 0;
+    }
+
+    .password-strength-text {
+        font-size: 12px;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+    
+    .progress {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 8px;
+        position: relative;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        transition: all 0.3s ease;
+        border-radius: 3px;
+        width: 0%;
+    }
+    
+    .progress-weak .progress-bar { background: #ef4444; }
+    .progress-medium .progress-bar { background: #f59e0b; }
+    .progress-strong .progress-bar { background: #10b981; }
+    
+    /* Select Styles */
+    .form-select {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+    
+    .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-select option {
+        background: #1a1a2e;
+        color: white;
+    }
+    
+    /* Error States */
+    .input-error {
+        border-color: #ef4444 !important;
+        background: rgba(239, 68, 68, 0.1) !important;
+    }
+    
+    .error-message {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 4px;
+        display: none;
+    }
+    
+    .error-message.show {
+        display: block;
+    }
+    
+    /* Success States */
+    .success-message {
+        color: #10b981;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+    
+    /* Alert Styles */
+    .alert {
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .alert-info {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+    }
+    
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+    }
+    
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+    }
+    
+    /* Divider */
+    .divider {
+        position: relative;
+        margin: 24px 0;
+        text-align: center;
+    }
+    
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .divider span {
+        background: #0a0a0a;
+        padding: 0 16px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 14px;
+        font-weight: 500;
+    }
+    
+    /* Broker Credentials */
+    #broker_credentials {
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+    
+    /* Link Styles */
+    .link {
+        color: #667eea;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .link:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
+    
+    /* Container Styles */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    
+    .flex {
+        display: flex;
+    }
+    
+    .flex-col {
+        flex-direction: column;
+    }
+    
+    .items-center {
+        align-items: center;
+    }
+    
+    .justify-center {
+        justify-content: center;
+    }
+    
+    .justify-between {
+        justify-content: space-between;
+    }
+    
+    .gap-16 {
+        gap: 64px;
+    }
+    
+    .text-center {
+        text-align: center;
+    }
+    
+    .min-h-screen {
+        min-height: 100vh;
+    }
+    
+    .py-20 {
+        padding-top: 80px;
+        padding-bottom: 80px;
+    }
+    
+    .px-4 {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    
+    .mb-6 {
+        margin-bottom: 24px;
+    }
+    
+    .mb-8 {
+        margin-bottom: 32px;
+    }
+    
+    .mt-6 {
+        margin-top: 24px;
+    }
+    
+    .text-5xl {
+        font-size: 3rem;
+        line-height: 1;
+    }
+    
+    .text-xl {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+    
+    .text-sm {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+    
+    .font-bold {
+        font-weight: 700;
+    }
+    
+    .opacity-70 {
+        opacity: 0.7;
+    }
+    
+    .opacity-80 {
+        opacity: 0.8;
+    }
+    
+    .max-w-xl {
+        max-width: 36rem;
+    }
+    
+    .max-w-lg {
+        max-width: 32rem;
+    }
+    
+    .w-full {
+        width: 100%;
+    }
+    
+    .flex-1 {
+        flex: 1 1 0%;
+    }
+    
+    .flex-shrink-0 {
+        flex-shrink: 0;
+    }
+    
+    .shadow-2xl {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    
+    .p-8 {
+        padding: 32px;
+    }
+    
+    .space-y-4 > * + * {
+        margin-top: 16px;
+    }
+    
+    /* Layout Classes */
+    .lg\\:flex-row {
+        flex-direction: row;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .lg\\:flex-row {
+            flex-direction: column;
+        }
+        
+        .gap-16 {
+            gap: 32px;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .glass-card {
+            margin: 20px;
+            padding: 24px;
+        }
+        
+        .text-5xl {
+            font-size: 2.5rem;
+        }
+        
+        .container {
+            padding: 0 16px;
+        }
+        
+        .py-20 {
+            padding-top: 40px;
+            padding-bottom: 40px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm_password');
+        const passwordMatchMessage = document.getElementById('passwordMatchMessage');
+        const submitButton = document.getElementById('submitButton');
+        const strengthMeter = document.getElementById('strengthMeter');
+        const strengthText = document.getElementById('strengthText');
+        const requirements = {
+            length: document.getElementById('req-length'),
+            uppercase: document.getElementById('req-uppercase'),
+            lowercase: document.getElementById('req-lowercase'),
+            number: document.getElementById('req-number'),
+            special: document.getElementById('req-special')
+        };
+
+        function calculatePasswordStrength(password) {
+            let score = 0;
+            
+            if (password.length >= 8) score += 20;
+            if (password.length >= 12) score += 10;
+            if (password.length >= 16) score += 10;
+            if (/[A-Z]/.test(password)) score += 15;
+            if (/[a-z]/.test(password)) score += 15;
+            if (/[0-9]/.test(password)) score += 15;
+            if (/[!@#$%^&*]/.test(password)) score += 15;
+            
+            return score;
+        }
+
+        function updateStrengthMeter(password) {
+            const score = calculatePasswordStrength(password);
+            let strength, className;
+
+            if (score >= 80) {
+                strength = 'Strong';
+                className = 'progress-strong';
+            } else if (score >= 50) {
+                strength = 'Medium';
+                className = 'progress-medium';
+            } else if (score > 0) {
+                strength = 'Weak';
+                className = 'progress-weak';
+            } else {
+                strength = '';
+                className = '';
+            }
+
+            strengthMeter.className = `progress ${className}`;
+            const progressBar = strengthMeter.querySelector('.progress-bar');
+            if (progressBar) {
+                progressBar.style.width = score + '%';
+            }
+            strengthText.textContent = strength;
+            strengthText.className = `password-strength-text`;
+        }
+
+        function checkPasswordRequirements(password) {
+            const checks = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[!@#$%^&*]/.test(password)
+            };
+
+            Object.keys(checks).forEach(req => {
+                const element = requirements[req];
+                if (checks[req]) {
+                    element.classList.remove('requirement-not-met');
+                    element.classList.add('requirement-met');
+                } else {
+                    element.classList.remove('requirement-met');
+                    element.classList.add('requirement-not-met');
+                }
+            });
+
+            return Object.values(checks).every(Boolean);
+        }
+
+        function validateForm() {
+            const passwordsMatch = password.value === confirmPassword.value;
+            const meetsRequirements = checkPasswordRequirements(password.value);
+            const allFieldsFilled = Array.from(document.querySelectorAll('input[required], select[required]'))
+                .every(input => input.value.trim() !== '');
+
+            if (passwordsMatch && meetsRequirements && allFieldsFilled) {
+                submitButton.disabled = false;
+                passwordMatchMessage.textContent = 'Passwords match';
+                passwordMatchMessage.className = 'success-message';
+            } else {
+                submitButton.disabled = true;
+                if (!passwordsMatch && confirmPassword.value) {
+                    passwordMatchMessage.textContent = 'Passwords do not match';
+                    passwordMatchMessage.className = 'error-message show';
+                } else if (!meetsRequirements) {
+                    passwordMatchMessage.textContent = 'Password does not meet requirements';
+                    passwordMatchMessage.className = 'error-message show';
+                } else {
+                    passwordMatchMessage.textContent = '';
+                    passwordMatchMessage.className = '';
+                }
+            }
+        }
+
+        password.addEventListener('input', function() {
+            validateForm();
+            updateStrengthMeter(this.value);
+        });
+        confirmPassword.addEventListener('input', validateForm);
+        document.querySelectorAll('input[required], select[required]').forEach(input => {
+            input.addEventListener('input', validateForm);
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(event) {
+            if (!checkPasswordRequirements(password.value) || password.value !== confirmPassword.value) {
+                event.preventDefault();
+                validateForm();
+            }
+        });
+
+        // Broker selection and dynamic field handling
+        const brokerSelect = document.getElementById('broker_select');
+        const brokerCredentials = document.getElementById('broker_credentials');
+        
+        // Broker configuration from server
+        const brokerConfigs = {{ broker_configs | tojson | safe }};
+
+        // Field display names mapping
+        const fieldDisplayNames = {
+            "api_key": "API Key",
+            "api_secret": "API Secret",
+            "client_id": "Client ID",
+            "redirect_url": "Redirect URL",
+            "access_token": "Access Token",
+            "app_id": "App ID",
+            "secret_key": "Secret Key",
+            "user_id": "User ID",
+            "password": "Password",
+            "app_name": "App Name",
+            "app_source": "App Source",
+            "user_key": "User Key",
+            "encryption_key": "Encryption Key",
+            "app_key": "App Key",
+            "source": "Source",
+            "consumer_key": "Consumer Key",
+            "consumer_secret": "Consumer Secret",
+            "factor2": "Factor 2",
+            "vc": "VC",
+            "imei": "IMEI",
+            "pan": "PAN",
+            "dob": "Date of Birth",
+            "app_secret": "App Secret",
+            "client_secret": "Client Secret"
+        };
+
+        function createCredentialField(fieldName, isRequired, brokerName) {
+            const displayName = fieldDisplayNames[fieldName] || fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const fieldId = `${brokerName}_${fieldName}`;
+            
+            let inputType = 'text';
+            let placeholder = `Enter your ${displayName}`;
+            
+            // Special handling for specific field types
+            if (fieldName === 'password') {
+                inputType = 'password';
+            } else if (fieldName === 'dob') {
+                inputType = 'date';
+                placeholder = 'Select date of birth';
+            } else if (fieldName === 'redirect_url') {
+                inputType = 'url';
+                placeholder = 'http://localhost:5000/callback (or your domain)';
+            } else if (fieldName.includes('secret') || fieldName.includes('key')) {
+                placeholder = `Enter your ${displayName} (keep this secure)`;
+            } else if (fieldName === 'client_id') {
+                placeholder = `Enter your ${displayName} from broker dashboard`;
+            } else if (fieldName === 'user_id') {
+                placeholder = `Enter your ${displayName} for login`;
+            }
+
+            return `
+                <div class="form-group">
+                    <label class="form-label">
+                        ${displayName}
+                        ${isRequired ? '<span style="color: #ef4444;">*</span>' : ''}
+                    </label>
+                    <input type="${inputType}" 
+                           id="${fieldId}" 
+                           name="${fieldName}" 
+                           ${isRequired ? 'required' : ''} 
+                           class="form-input broker-credential-field" 
+                           placeholder="${placeholder}"
+                           data-broker="${brokerName}"
+                           data-field="${fieldName}">
+                    ${isRequired ? '<div class="error-message" id="' + fieldId + '_error">This field is required</div>' : ''}
+                </div>
+            `;
+        }
+
+        function showBrokerFields(brokerName) {
+            if (!brokerName || !brokerConfigs[brokerName]) {
+                brokerCredentials.style.display = 'none';
+                brokerCredentials.innerHTML = `
+                    <div class="divider"><span>Broker API Credentials</span></div>
+                    <div class="alert alert-info">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 24px; height: 24px; flex-shrink: 0;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <h3 style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Secure Credential Storage</h3>
+                            <div style="font-size: 12px;">Your broker credentials will be encrypted and stored securely. You can obtain these from your broker's API/developer section.</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const config = brokerConfigs[brokerName];
+            let fieldsHtml = `
+                <div class="divider"><span>Broker API Credentials</span></div>
+                <div class="alert alert-info">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 24px; height: 24px; flex-shrink: 0;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <h3 style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Secure Credential Storage</h3>
+                        <div style="font-size: 12px;">Your broker credentials will be encrypted and stored securely. You can obtain these from your broker's API/developer section.</div>
+                    </div>
+                </div>
+            `;
+            
+            // Add required fields
+            config.required_fields.forEach(field => {
+                fieldsHtml += createCredentialField(field, true, brokerName);
+            });
+            
+            // Add optional fields
+            config.optional_fields.forEach(field => {
+                fieldsHtml += createCredentialField(field, false, brokerName);
+            });
+
+            brokerCredentials.innerHTML = fieldsHtml;
+            brokerCredentials.style.display = 'block';
+
+            // Add event listeners to new fields for validation
+            const newFields = brokerCredentials.querySelectorAll('input[required]');
+            newFields.forEach(field => {
+                field.addEventListener('input', validateForm);
+                field.addEventListener('blur', validateBrokerField);
+            });
+        }
+
+        function validateBrokerField(event) {
+            const field = event.target;
+            const errorElement = document.getElementById(field.id + '_error');
+            
+            if (field.hasAttribute('required') && !field.value.trim()) {
+                if (errorElement) {
+                    errorElement.classList.add('show');
+                }
+                field.classList.add('input-error');
+            } else {
+                if (errorElement) {
+                    errorElement.classList.remove('show');
+                }
+                field.classList.remove('input-error');
+            }
+        }
+
+        // Broker selection event listener
+        brokerSelect.addEventListener('change', function() {
+            showBrokerFields(this.value);
+            validateForm();
+        });
+
+        // Initialize strength meter
+        const progressBar = document.createElement('div');
+        progressBar.className = 'progress-bar';
+        strengthMeter.appendChild(progressBar);
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="animated-bg"></div>
+
+<div class="min-h-screen flex items-center justify-center py-20 px-4">
+    <div class="container">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-16">
+            <!-- Left side content -->
+            <div class="flex-1 max-w-xl">
+                <h1 class="text-5xl font-bold mb-6">Create Your <span class="gradient-text">Account</span></h1>
+                <p class="text-xl mb-8 opacity-80">
+                    Join Secure Algo and start your algorithmic trading journey. Create your account with broker credentials to get started with secure, automated trading.
+                </p>
+                <div class="alert alert-info">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 24px; height: 24px; flex-shrink: 0;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <h3 style="font-weight: bold; margin-bottom: 4px;">Secure Registration</h3>
+                        <div style="font-size: 14px;">Your credentials are encrypted and stored securely. You'll receive a TOTP QR code for password resets after registration.</div>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <p class="text-sm opacity-70">Already have an account? <a href="{{ url_for('auth.login') }}" class="link">Sign in here</a></p>
+                </div>
+            </div>
+
+            <!-- Right side registration form -->
+            <div class="glass-card flex-shrink-0 w-full max-w-lg shadow-2xl">
+                <div class="p-8">
+                    <form id="registerForm" action="{{ url_for('auth.register') }}" method="post" class="space-y-4">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        
+                        <!-- Username -->
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <input type="text" 
+                                   id="username" 
+                                   name="username" 
+                                   required 
+                                   class="form-input" 
+                                   placeholder="Choose a username"
+                                   autocomplete="username">
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" 
+                                   id="email" 
+                                   name="email" 
+                                   required 
+                                   class="form-input" 
+                                   placeholder="Enter your email">
+                        </div>
+
+                        <!-- Password -->
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" 
+                                   id="password" 
+                                   name="password" 
+                                   required 
+                                   class="form-input" 
+                                   placeholder="Choose a password"
+                                   autocomplete="new-password">
+                            
+                            <!-- Password Strength Meter -->
+                            <div id="strengthMeter" class="progress"></div>
+                            <div id="strengthText" class="password-strength-text"></div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" 
+                                   id="confirm_password" 
+                                   name="confirm_password" 
+                                   required 
+                                   class="form-input" 
+                                   placeholder="Confirm your password"
+                                   autocomplete="new-password">
+                            <div id="passwordMatchMessage"></div>
+                        </div>
+
+                        <!-- Password Requirements -->
+                        <div style="margin-bottom: 20px;">
+                            <div id="req-length" class="requirement-item requirement-not-met">
+                                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Minimum 8 characters</span>
+                            </div>
+                            <div id="req-uppercase" class="requirement-item requirement-not-met">
+                                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>At least 1 uppercase letter (A-Z)</span>
+                            </div>
+                            <div id="req-lowercase" class="requirement-item requirement-not-met">
+                                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>At least 1 lowercase letter (a-z)</span>
+                            </div>
+                            <div id="req-number" class="requirement-item requirement-not-met">
+                                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>At least 1 number (0-9)</span>
+                            </div>
+                            <div id="req-special" class="requirement-item requirement-not-met">
+                                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>At least 1 special character (!@#$%^&*)</span>
+                            </div>
+                        </div>
+
+                        <!-- Broker Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Select Broker</label>
+                            <select id="broker_select" 
+                                    name="broker_name" 
+                                    required 
+                                    class="form-select">
+                                <option value="">Choose your broker</option>
+                                {% if supported_brokers %}
+                                    {% for broker in supported_brokers %}
+                                        <option value="{{ broker.name }}">{{ broker.display_name }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <!-- Dynamic Broker Credentials -->
+                        <div id="broker_credentials" style="display: none;"></div>
+
+                        <!-- Submit Button -->
+                        <div class="form-group" style="margin-top: 24px;">
+                            <button id="submitButton" 
+                                    type="submit" 
+                                    class="btn-primary" 
+                                    disabled>
+                                Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

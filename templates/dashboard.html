@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Dashboard content - updated to fix JS syntax errors -->
+<!-- Dashboard Header -->
+<div class="mb-12">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-base-content">Trading Dashboard</h1>
+            <p class="text-base-content/60 mt-2">Overview of your trading account and market positions</p>
+        </div>
+        <!-- Master Contract Status Indicator -->
+        <div class="flex items-center gap-3 bg-base-200 rounded-lg px-4 py-3">
+            <span class="text-sm font-medium">Master Contract Status:</span>
+            <div class="flex items-center gap-2">
+                <div id="master-contract-led" class="w-3 h-3 rounded-full bg-gray-400 animate-pulse"></div>
+                <span id="master-contract-status-text" class="text-sm">Checking...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-6 mb-16">
+    <!-- Available Balance -->
+    <div class="stat-card">
+        <div class="stat">
+            <div class="stat-title">Available Balance</div>
+            <div class="stat-value text-primary">
+                {{ margin_data.get('availablecash', '0.00') }}
+            </div>
+            <div class="stat-desc mt-2">
+                <div class="badge badge-neutral">Cash Balance</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collateral -->
+    <div class="stat-card">
+        <div class="stat">
+            <div class="stat-title">Collateral</div>
+            <div class="stat-value text-secondary">
+                {{ margin_data.get('collateral', '0.00') }}
+            </div>
+            <div class="stat-desc mt-2">
+                <div class="badge badge-neutral">Total Collateral</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unrealized P&L -->
+    <div class="stat-card">
+        <div class="stat">
+            <div class="stat-title">Unrealized P&L</div>
+            <div class="stat-value {% if margin_data.get('m2munrealized', '0.00')|float > 0 %}text-success{% elif margin_data.get('m2munrealized', '0.00')|float < 0 %}text-error{% else %}text-neutral{% endif %}">
+                {{ margin_data.get('m2munrealized', '0.00') }}
+            </div>
+            <div class="stat-desc mt-2">
+                <div class="badge {% if margin_data.get('m2munrealized', '0.00')|float > 0 %}badge-success{% elif margin_data.get('m2munrealized', '0.00')|float < 0 %}badge-error{% else %}badge-neutral{% endif %}">
+                    Mark to Market
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Realized P&L -->
+    <div class="stat-card">
+        <div class="stat">
+            <div class="stat-title">Realized P&L</div>
+            <div class="stat-value {% if margin_data.get('m2mrealized', '0.00')|float > 0 %}text-success{% elif margin_data.get('m2mrealized', '0.00')|float < 0 %}text-error{% else %}text-neutral{% endif %}">
+                {{ margin_data.get('m2mrealized', '0.00') }}
+            </div>
+            <div class="stat-desc mt-2">
+                <div class="badge {% if margin_data.get('m2mrealized', '0.00')|float > 0 %}badge-success{% elif margin_data.get('m2mrealized', '0.00')|float < 0 %}badge-error{% else %}badge-neutral{% endif %}">
+                    Booked P&L
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Utilised Margin -->
+    <div class="stat-card">
+        <div class="stat">
+            <div class="stat-title">Utilised Margin</div>
+            <div class="stat-value text-accent">
+                {{ margin_data.get('utiliseddebits', '0.00') }}
+            </div>
+            <div class="stat-desc mt-2">
+                <div class="badge badge-accent">Used Margin</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Grid -->
+
+
+    
+
+<script>
+// Master Contract Status LED Controller - Updated: 2025-07-30
+class MasterContractStatus {
+    constructor() {
+        this.led = document.getElementById('master-contract-led');
+        this.statusText = document.getElementById('master-contract-status-text');
+        this.checkInterval = null;
+        this.init();
+    }
+
+    init() {
+        // Check status immediately
+        this.checkStatus();
+        
+        // Set up periodic checking every 5 seconds
+        this.checkInterval = setInterval(() => this.checkStatus(), 5000);
+        
+        // Listen for WebSocket events
+        if (typeof socket !== 'undefined') {
+            // WebSocket listeners can be added here if needed
+        }
+    }
+
+    async checkStatus() {
+        try {
+            const response = await fetch('/api/master-contract/status');
+            const data = await response.json();
+            this.updateDisplay(data);
+        } catch (error) {
+            console.error('Error checking master contract status:', error);
+            this.updateDisplay({ status: 'error', message: 'Failed to check status' });
+        }
+    }
+
+    handleWebSocketUpdate(data) {
+        // WebSocket update received, fetch fresh status
+        this.checkStatus();
+    }
+
+    updateDisplay(data) {
+        const { status, message, total_symbols } = data;
+        
+        // Remove all animation classes first
+        this.led.classList.remove('animate-pulse', 'animate-spin');
+        
+        switch (status) {
+            case 'success':
+                this.led.className = 'w-3 h-3 rounded-full bg-green-500';
+                this.statusText.textContent = total_symbols ? `Ready (${total_symbols} symbols)` : 'Ready';
+                this.statusText.className = 'text-sm text-green-600';
+                // Clear interval once successful
+                if (this.checkInterval) {
+                    clearInterval(this.checkInterval);
+                    this.checkInterval = null;
+                }
+                break;
+
+            case 'error':
+                this.led.className = 'w-3 h-3 rounded-full bg-red-500';
+                this.statusText.textContent = 'Error';
+                this.statusText.className = 'text-sm text-red-600';
+                // Show detailed error in tooltip
+                this.statusText.title = message || 'Unknown error';
+                break;
+                
+            case 'pending':
+                this.led.className = 'w-3 h-3 rounded-full bg-gray-400 animate-pulse';
+                this.statusText.textContent = 'Pending';
+                this.statusText.className = 'text-sm text-gray-600';
+                break;
+                
+            default:
+                this.led.className = 'w-3 h-3 rounded-full bg-gray-400';
+                this.statusText.textContent = 'Unknown';
+                this.statusText.className = 'text-sm text-gray-600';
+        }
+    }
+
+    destroy() {
+        if (this.checkInterval) {
+            clearInterval(this.checkInterval);
+        }
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.masterContractStatus = new MasterContractStatus();
+});
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+    if (window.masterContractStatus) {
+        window.masterContractStatus.destroy();
+    }
+});
+</script>
+{% endblock %}
