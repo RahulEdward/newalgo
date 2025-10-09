@@ -1,22 +1,33 @@
-{% extends "layout.html" %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Register - Secure Algo">
+    <title>Register - Secure Algo</title>
 
-{% block title %}Register - Secure Algo{% endblock %}
+    <!-- Compiled Tailwind CSS with DaisyUI -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    
+    <!-- Theme Script -->
+    <script>
+        // Set theme from localStorage before page loads
+        const theme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+    </script>
 
-{% block head %}
 <style>
-    /* Modern Dark Theme Overrides */
+    /* Modern Theme Overrides */
     :root {
         --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        --gradient-dark: linear-gradient(180deg, #0f0f0f 0%, #1a1a2e 100%);
     }
     
     body {
-        background: #0a0a0a;
         overflow-x: hidden;
     }
     
-    /* Animated Background */
+    /* Animated Background - Theme Aware */
     .animated-bg {
         position: fixed;
         width: 100%;
@@ -24,7 +35,7 @@
         top: 0;
         left: 0;
         z-index: -1;
-        background: linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%);
+        background: var(--fallback-b1, oklch(var(--b1)));
     }
     
     .animated-bg::before {
@@ -41,17 +52,17 @@
         50% { transform: translate(-25%, -25%) scale(1.1); opacity: 0.8; }
     }
     
-    /* Glassmorphism Cards */
+    /* Glassmorphism Cards - Theme Aware */
     .glass-card {
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--fallback-b1, oklch(var(--b1) / 0.8));
         backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--fallback-bc, oklch(var(--bc) / 0.1));
         border-radius: 20px;
         transition: all 0.3s ease;
     }
     
     .glass-card:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: var(--fallback-b1, oklch(var(--b1) / 0.9));
         transform: translateY(-5px);
         box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
     }
@@ -64,14 +75,14 @@
         background-clip: text;
     }
     
-    /* Form Styles */
+    /* Form Styles - Theme Aware */
     .form-input {
         width: 100%;
         padding: 12px 16px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--fallback-b2, oklch(var(--b2)));
+        border: 1px solid var(--fallback-bc, oklch(var(--bc) / 0.2));
         border-radius: 12px;
-        color: white;
+        color: var(--fallback-bc, oklch(var(--bc)));
         font-size: 16px;
         transition: all 0.3s ease;
         box-sizing: border-box;
@@ -79,18 +90,18 @@
     
     .form-input:focus {
         outline: none;
-        border-color: #667eea;
-        background: rgba(255, 255, 255, 0.08);
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        border-color: var(--fallback-p, oklch(var(--p)));
+        background: var(--fallback-b1, oklch(var(--b1)));
+        box-shadow: 0 0 0 3px var(--fallback-p, oklch(var(--p) / 0.1));
     }
     
     .form-input::placeholder {
-        color: rgba(255, 255, 255, 0.5);
+        color: var(--fallback-bc, oklch(var(--bc) / 0.5));
     }
     
     .form-label {
         display: block;
-        color: white;
+        color: var(--fallback-bc, oklch(var(--bc)));
         font-weight: 500;
         margin-bottom: 8px;
         font-size: 14px;
@@ -125,19 +136,19 @@
         box-shadow: none;
     }
     
-    /* Password Requirements */
+    /* Password Requirements - Theme Aware */
     .requirement-item {
         display: flex;
         align-items: center;
         gap: 8px;
         font-size: 14px;
         padding: 4px 0;
-        color: rgba(255, 255, 255, 0.6);
+        color: var(--fallback-bc, oklch(var(--bc) / 0.6));
         transition: all 0.3s ease;
     }
 
     .requirement-met {
-        color: #10b981;
+        color: var(--fallback-su, oklch(var(--su)));
     }
 
     .requirement-met svg {
@@ -152,12 +163,13 @@
         font-size: 12px;
         margin-top: 4px;
         font-weight: 500;
+        color: var(--fallback-bc, oklch(var(--bc)));
     }
     
     .progress {
         width: 100%;
         height: 6px;
-        background: rgba(255, 255, 255, 0.1);
+        background: var(--fallback-bc, oklch(var(--bc) / 0.1));
         border-radius: 3px;
         overflow: hidden;
         margin-top: 8px;
@@ -171,18 +183,18 @@
         width: 0%;
     }
     
-    .progress-weak .progress-bar { background: #ef4444; }
-    .progress-medium .progress-bar { background: #f59e0b; }
-    .progress-strong .progress-bar { background: #10b981; }
+    .progress-weak .progress-bar { background: var(--fallback-er, oklch(var(--er))); }
+    .progress-medium .progress-bar { background: var(--fallback-wa, oklch(var(--wa))); }
+    .progress-strong .progress-bar { background: var(--fallback-su, oklch(var(--su))); }
     
-    /* Select Styles */
+    /* Select Styles - Theme Aware */
     .form-select {
         width: 100%;
         padding: 12px 16px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--fallback-b2, oklch(var(--b2)));
+        border: 1px solid var(--fallback-bc, oklch(var(--bc) / 0.2));
         border-radius: 12px;
-        color: white;
+        color: var(--fallback-bc, oklch(var(--bc)));
         font-size: 16px;
         transition: all 0.3s ease;
         cursor: pointer;
@@ -191,24 +203,24 @@
     
     .form-select:focus {
         outline: none;
-        border-color: #667eea;
-        background: rgba(255, 255, 255, 0.08);
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        border-color: var(--fallback-p, oklch(var(--p)));
+        background: var(--fallback-b1, oklch(var(--b1)));
+        box-shadow: 0 0 0 3px var(--fallback-p, oklch(var(--p) / 0.1));
     }
     
     .form-select option {
-        background: #1a1a2e;
-        color: white;
+        background: var(--fallback-b1, oklch(var(--b1)));
+        color: var(--fallback-bc, oklch(var(--bc)));
     }
     
-    /* Error States */
+    /* Error States - Theme Aware */
     .input-error {
-        border-color: #ef4444 !important;
-        background: rgba(239, 68, 68, 0.1) !important;
+        border-color: var(--fallback-er, oklch(var(--er))) !important;
+        background: var(--fallback-er, oklch(var(--er) / 0.1)) !important;
     }
     
     .error-message {
-        color: #ef4444;
+        color: var(--fallback-er, oklch(var(--er)));
         font-size: 12px;
         margin-top: 4px;
         display: none;
@@ -218,14 +230,14 @@
         display: block;
     }
     
-    /* Success States */
+    /* Success States - Theme Aware */
     .success-message {
-        color: #10b981;
+        color: var(--fallback-su, oklch(var(--su)));
         font-size: 12px;
         margin-top: 4px;
     }
     
-    /* Alert Styles */
+    /* Alert Styles - Theme Aware */
     .alert {
         padding: 16px;
         border-radius: 12px;
@@ -738,9 +750,9 @@
         strengthMeter.appendChild(progressBar);
     });
 </script>
-{% endblock %}
+</head>
 
-{% block content %}
+<body class="min-h-screen bg-base-200">
 <div class="animated-bg"></div>
 
 <div class="min-h-screen flex items-center justify-center py-20 px-4">
@@ -892,4 +904,8 @@
         </div>
     </div>
 </div>
-{% endblock %}
+
+<!-- Theme Script -->
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

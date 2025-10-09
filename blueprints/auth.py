@@ -57,9 +57,10 @@ def login():
             session['user'] = username  # Set the username in the session
             logger.info(f"Login success for user: {username}")
             # Redirect to broker login without marking as fully logged in
-            return jsonify({'status': 'success'}), 200
+            return redirect(url_for('auth.broker_login'))
         else:
-            return jsonify({'status': 'error', 'message': 'Invalid credentials'}), 401
+            flash('Invalid credentials. Please try again.', 'error')
+            return render_template('login.html')
 
 @auth_bp.route('/broker', methods=['GET', 'POST'])
 @limiter.limit(LOGIN_RATE_LIMIT_MIN)
@@ -254,6 +255,22 @@ def change_password():
             return redirect(url_for('auth.change_password'))
 
     return render_template('profile.html', username=session['user'])
+
+@auth_bp.route('/profile', methods=['GET'])
+@check_session_validity
+def profile():
+    """Display user profile page"""
+    if 'user' not in session:
+        flash('You must be logged in to view your profile.', 'warning')
+        return redirect(url_for('auth.login'))
+    
+    username = session['user']
+    user = User.query.filter_by(username=username).first()
+    if not user:
+        flash('User not found.', 'error')
+        return redirect(url_for('auth.login'))
+    
+    return render_template('profile.html', username=username, user=user)
 
 @auth_bp.route('/broker-credentials', methods=['GET', 'POST'])
 @check_session_validity

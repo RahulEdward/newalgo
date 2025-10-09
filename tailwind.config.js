@@ -5,16 +5,29 @@ module.exports = {
     "./static/**/*.js",
   ],
   theme: {
-    extend: {}
+    extend: {},
   },
+  plugins: [
+    require("daisyui")
+  ],
   daisyui: {
-    themes: ["light", "dark", "garden"],
-    darkTheme: "dark",
-    base: true,
-    styled: true,
-    utils: true,
-    prefix: "",
-    logs: true,
+    themes: [
+      "light",
+      "black",
+      {
+        mytheme: {
+          "primary": "#491eff",
+          "secondary": "#ff41c7",
+          "accent": "#00cfbd",
+          "neutral": "#2b3440",
+          "base-100": "#ffffff",
+          "info": "#00b3f0",
+          "success": "#00ca92",
+          "warning": "#ffc22d",
+          "error": "#ff6f70",
+        },
+      },
+    ],
+    darkTheme: "black",
   },
-  plugins: [require("daisyui")]
 }

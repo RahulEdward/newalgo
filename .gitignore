@@ -174,3 +174,4 @@ ai_config.json
 
 # Project specific
 fastalgogenie/db/
+.vercel

@@ -38,14 +38,7 @@
         @apply mb-12;
     }
 
-    /* Theme consistency */
-    [data-theme="light"] {
-        @apply bg-base-100 text-base-content;
-    }
 
-    [data-theme="dark"] {
-        @apply bg-base-100 text-base-content;
-    }
 
     /* Theme switcher */
     .theme-switcher {

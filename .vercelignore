@@ -1,0 +1,143 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+log/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Node modules
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Temporary files
+tmp/
+temp/
+
+# Exclude unnecessary directories and files for Vercel deployment
+broker/
+blueprints/
+database/
+restx_api/
+static/
+templates/
+utils/
+websocket_proxy/
+services/
+upgrade/
+design/
+src/
+
+# Configuration and documentation files
+.dockerignore
+.gitignore
+.sample.env
+CONTRIBUTING.md
+Dockerfile
+INSTALL.md
+License.md
+MIGRATION_SUMMARY.md
+README.md
+SECURITY.md
+VERCEL_DEPLOYMENT.md
+docker-compose.yaml
+package-lock.json
+package.json
+postcss.config.js
+tailwind.config.js
+start.sh
+
+# Development and build files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git/
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+
+# Database and temporary files
+db/
+log/
+tmp/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node modules and build artifacts
+node_modules/
+dist/
+build/
+
+# Exclude problematic dependency files
+uv.lock
+pyproject.toml
+requirements-nginx.txt
+app.py
+cors.py
+csp.py
+extensions.py
+limiter.py
