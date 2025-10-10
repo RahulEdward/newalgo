@@ -15,23 +15,23 @@ from utils.logging import get_logger, log_startup_banner  # Import centralized l
 # Import WebSocket proxy server - using relative import to avoid @ symbol issues
 from websocket_proxy.app_integration import start_websocket_proxy
 
-from blueprints.auth import auth_bp
-from blueprints.dashboard import dashboard_bp
-from blueprints.orders import orders_bp
-from blueprints.search import search_bp
-from blueprints.apikey import api_key_bp
-from blueprints.log import log_bp
-from blueprints.tv_json import tv_json_bp
-from blueprints.brlogin import brlogin_bp
-from blueprints.core import core_bp
-from blueprints.analyzer import analyzer_bp  # Import the analyzer blueprint
-from blueprints.settings import settings_bp  # Import the settings blueprint
-from blueprints.chartink import chartink_bp  # Import the chartink blueprint
-from blueprints.traffic import traffic_bp  # Import the traffic blueprint
-from blueprints.latency import latency_bp  # Import the latency blueprint
-from blueprints.strategy import strategy_bp  # Import the strategy blueprint
-from blueprints.master_contract_status import master_contract_status_bp  # Import the master contract status blueprint
-from blueprints.websocket_example import websocket_bp  # Import the websocket example blueprint
+from routes.auth import auth_bp
+from routes.dashboard import dashboard_bp
+from routes.orders import orders_bp
+from routes.search import search_bp
+from routes.apikey import api_key_bp
+from routes.log import log_bp
+from routes.tv_json import tv_json_bp
+from routes.brlogin import brlogin_bp
+from routes.core import core_bp
+from routes.analyzer import analyzer_bp  # Import the analyzer blueprint
+from routes.settings import settings_bp  # Import the settings blueprint
+from routes.chartink import chartink_bp  # Import the chartink blueprint
+from routes.traffic import traffic_bp  # Import the traffic blueprint
+from routes.latency import latency_bp  # Import the latency blueprint
+from routes.strategy import strategy_bp  # Import the strategy blueprint
+from routes.master_contract_status import master_contract_status_bp  # Import the master contract status blueprint
+from routes.websocket_example import websocket_bp  # Import the websocket example blueprint
 
 from restx_api import api_v1_bp, api
 

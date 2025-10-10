@@ -600,7 +600,7 @@ def register():
             
             # Automatically generate and save API key
             try:
-                from blueprints.apikey import generate_api_key
+                from routes.apikey import generate_api_key
                 from database.auth_db import upsert_api_key
                 
                 api_key = generate_api_key()

@@ -40,14 +40,56 @@ Thumbs.db
 # Logs
 *.log
 log/
+logs/
 
 # Database
 *.db
 *.sqlite
 *.sqlite3
+db/
 
 # Environment variables
 .env
+
+# Exclude heavy broker directories and dependencies
+broker/
+websocket_proxy/
+upgrade/
+design/
+documentation/
+docs/
+
+# Exclude test files
+tests/
+test_*.py
+*_test.py
+
+# Exclude markdown files
+*.md
+README.md
+
+# Exclude git files
+.git/
+.gitignore
+
+# Exclude development requirements
+requirements.txt
+
+# Exclude cache directories
+.cache/
+.pytest_cache/
+.mypy_cache/
+.hypothesis/
+
+# Exclude coverage files
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+nosetests.xml
+
+# Exclude tox
+.tox/
 .env.local
 .env.production
 

@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, request, url_for, session, flash
 from database.user_db import add_user, find_user_by_username
 from utils.session import invalidate_session_if_invalid
-from blueprints.apikey import generate_api_key
+from routes.apikey import generate_api_key
 from database.auth_db import upsert_api_key
 from services.broker_credential_service import broker_credential_manager
 from services.credential_exceptions import (
